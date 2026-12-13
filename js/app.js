@@ -69,13 +69,13 @@ phone:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="
 chat:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>',
 logo:'<svg viewBox="0 0 32 32" width="38" height="38" aria-hidden="true"><path d="M4 12 6.5 5h19L28 12z" fill="#e11d2e"/><path d="M4 12h24v2a4 4 0 0 1-8 0 4 4 0 0 1-8 0 4 4 0 0 1-8 0z" fill="#ffc21a"/><path d="M6 17h20v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z" fill="#1f4fd8"/><rect x="13" y="20" width="6" height="8" rx="1" fill="#fff"/></svg>'};
 const safeUrl=u=>/^https?:\/\//i.test(u||"")?String(u):"";
-const productUrl=link=>{try{const u=new URL(link);if(!/(^|\.)shopee\.vn$/i.test(u.hostname))return"";const m=u.pathname.match(/-i\.(\d{1,12})\.(\d{1,15})(?:\/|$)/)||u.pathname.match(/\/product\/(\d{1,12})\/(\d{1,15})(?:\/|$)/);return m?"https://shopee.vn/product/"+m[1]+"/"+m[2]:""}catch(e){return""}};
+const productUrl=link=>{try{const u=new URL(link);if(!/(^|\.)shopee\.vn$/i.test(u.hostname))return"";const m=u.pathname.match(/-i\.(\d{1,12})\.(\d{1,15})(?:\/|$)/)||u.pathname.match(/\/product\/(\d{1,12})\/(\d{1,15})(?:\/|$)/)||u.pathname.match(/^\/[a-z]{3,12}\/(\d{1,12})\/(\d{1,15})\/?$/i);return m?"https://shopee.vn/product/"+m[1]+"/"+m[2]:""}catch(e){return""}};
 const affLink=(link,code)=>{const t=(window.CFG&&CFG.shopeeDeeplink)||"";if(/^https:\/\//.test(t)&&t.indexOf("{url}")>=0)return t.split("{url}").join(encodeURIComponent(link)).split("{sub}").join(encodeURIComponent(code));const id=String((window.CFG&&CFG.shopeeAffiliateId)||"").trim(),p=productUrl(link);if(!/^\d{5,20}$/.test(id)||!p)return"";return "https://s.shopee.vn/an_redir?origin_link="+encodeURIComponent(p)+"&affiliate_id="+id+"&sub_id="+encodeURIComponent(code)};
 const autoOn=()=>!!(window.CFG&&(CFG.shopeeAuto||/^\d{5,20}$/.test(String(CFG.shopeeAffiliateId||"").trim())));
 const okPath=p=>/^rq\/\d+-[A-Z0-9]{10}\.jpg$/.test(String(p));
-const PST=["Mới","Đã báo giá","Đã chốt đơn","Đã hủy"],CST=["Mới","Đã gửi link","Khách báo đã mua","Chờ đối soát","Đã có hoa hồng","Đã hoàn tiền","Không đủ điều kiện"];
+const EST=["Mới","Đã báo giá","Khách đồng ý","Đang đi mua","Đã mua","Đang giao","Hoàn thành","Đã hủy"];const PST=["Mới","Đã báo giá","Đã chốt đơn","Đã hủy"],CST=["Mới","Đã gửi link","Khách báo đã mua","Chờ đối soát","Đã có hoa hồng","Đã hoàn tiền","Không đủ điều kiện"];
 /* Header & footer */
-const links=[["index.html","Trang chủ","home"],["gioi-thieu.html","Giới thiệu","about"],["san-pham.html","Sản phẩm","products"],["dat-theo-anh.html","Đặt theo ảnh","photo"],["hoan-tien-shopee.html","Hoàn tiền Shopee","cashback"],["/game","Giải trí","game"],["lien-he.html","Liên hệ","contact"]];
+const links=[["index.html","Trang chủ","home"],["gioi-thieu.html","Giới thiệu","about"],["san-pham.html","Sản phẩm","products"],["dat-theo-anh.html","Đặt theo ảnh","photo"],["hoan-tien-shopee.html","Hoàn tiền Shopee","cashback"],["mua-ho.html","Mua hộ","errand"],["/game","Giải trí","game"],["lien-he.html","Liên hệ","contact"]];
 const cu=me();
 $("#hdr").innerHTML=`<nav class="nav" aria-label="Chính"><a class="logo" href="/" aria-label="Tiệm Tạp Hóa - Trang chủ">${IC.logo}<span class="lt"><b>Tiệm <i>Tạp</i> Hóa</b><small>Điện thoại · Gia dụng · Đồ tiện ích</small></span></a>
 <div class="dd dm"><button class="btn gold" id="cb" aria-expanded="false" aria-controls="cm">${IC.menu}<span>Danh mục</span></button><div class="menu" id="cm" hidden>${catItems().map(c=>`<a href="san-pham.html?cat=${encodeURIComponent(c.name)}"><span class="mi">${c.icon}</span>${esc(c.name)}</a>`).join("")}</div></div>
@@ -243,9 +243,10 @@ $("#cb-f",box).onsubmit=e=>{e.preventDefault();ask(inp.value);inp.value=""};
 $$("[data-q]",box).forEach(b=>b.onclick=()=>ask(b.dataset.q))}
 /* Quản trị */
 if(page==="admin"){
-const A=$("#adm");let tab="p",w=null,OD=null,PRD=null,CBD=null,ok=SB.on?!!ses():sessionStorage.getItem("lh_ok")==="1";
+const A=$("#adm");let tab="p",w=null,OD=null,PRD=null,CBD=null,EMD=null,ok=SB.on?!!ses():sessionStorage.getItem("lh_ok")==="1";
 const getO=async()=>{if(!SB.on)return rd(K.o,[]);if(OD===null){try{OD=await api("/rest/v1/orders?select=*&order=created_at.desc&limit=300",{},true)}catch(e){OD=[]}}return OD};
 const getPR=async()=>{if(PRD===null){try{PRD=await api("/rest/v1/photo_orders?select=*&order=created_at.desc&limit=200",{},true)}catch(e){PRD=[]}}return PRD};
+const getEM=async()=>{if(EMD===null){try{EMD=await api("/rest/v1/errands?select=*&order=created_at.desc&limit=300",{},true)}catch(e){EMD=[]}}return EMD};
 const getCB=async()=>{if(CBD===null){try{CBD=await api("/rest/v1/cashback?select=*&order=created_at.desc&limit=300",{},true)}catch(e){CBD=[]}}return CBD};
 const patchRow=async(table,id,json)=>{const r=await api("/rest/v1/"+table+"?id=eq."+id,{method:"PATCH",json,headers:{Prefer:"return=representation"}},true);if(!r.length)throw new Error("Không đủ quyền cập nhật.");return r[0]};
 const save=async()=>{if(SB.on){try{await saveSettings()}catch(e){alert("Không lưu được: "+e.message)}return}if(!(wr(K.p,P)&&wr(K.s,S)))alert("Bộ nhớ trình duyệt đã đầy. Hãy dùng đường dẫn ảnh (img/ten.jpg) hoặc xóa bớt ảnh tải lên.")};
@@ -259,8 +260,8 @@ $("#lf").onsubmit=e=>{e.preventDefault();if($("#pw").value===ADMIN_PASS){ok=true
 const O=await getO();
 A.innerHTML=`<div class="adm-head"><h1>Quản trị</h1><div class="acts">${SB.on?"":'<button class="btn sm" id="dl">Tải data.js để đăng lên web</button>'}<button class="btn sec sm" id="lo">Đăng xuất</button></div></div>
 ${SB.on?'<p class="note">Thay đổi được lưu thẳng lên web, khách thấy ngay, không cần tải file hay đưa lên GitHub.</p>':'<p class="note">Thay đổi đang lưu như bản nháp trên máy này. Khách chỉ thấy sau khi bạn tải <strong>data.js</strong>, chép đè vào thư mục <strong>js/</strong> rồi đưa lên GitHub để Vercel cập nhật.</p>'}
-<div class="tabs"><button class="btn ${tab==="p"?"":"sec"}" data-t="p">Sản phẩm (${P.length})</button><button class="btn ${tab==="s"?"":"sec"}" data-t="s">Banner & nền</button><button class="btn ${tab==="c"?"":"sec"}" data-t="c">Danh mục</button><button class="btn ${tab==="o"?"":"sec"}" data-t="o">Đơn hàng (${O.length})</button>${SB.on?`<button class="btn ${tab==="pr"?"":"sec"}" data-t="pr">Đặt theo ảnh${PRD?" ("+PRD.filter(r=>r.status==="Mới").length+")":""}</button><button class="btn ${tab==="cb"?"":"sec"}" data-t="cb">Hoàn tiền Shopee${CBD?" ("+CBD.filter(r=>r.status==="Khách báo đã mua").length+")":""}</button>`:""}</div><div id="tb"></div>`;
-if($("#dl"))$("#dl").onclick=dl;$("#lo").onclick=()=>{sessionStorage.removeItem("lh_ok");localStorage.removeItem("lh_sb");OD=PRD=CBD=null;ok=false;draw()};
+<div class="tabs"><button class="btn ${tab==="p"?"":"sec"}" data-t="p">Sản phẩm (${P.length})</button><button class="btn ${tab==="s"?"":"sec"}" data-t="s">Banner & nền</button><button class="btn ${tab==="c"?"":"sec"}" data-t="c">Danh mục</button><button class="btn ${tab==="o"?"":"sec"}" data-t="o">Đơn hàng (${O.length})</button>${SB.on?`<button class="btn ${tab==="pr"?"":"sec"}" data-t="pr">Đặt theo ảnh${PRD?" ("+PRD.filter(r=>r.status==="Mới").length+")":""}</button><button class="btn ${tab==="cb"?"":"sec"}" data-t="cb">Hoàn tiền Shopee${CBD?" ("+CBD.filter(r=>r.status==="Khách báo đã mua").length+")":""}</button><button class="btn ${tab==="em"?"":"sec"}" data-t="em">Mua hộ${EMD?" ("+EMD.filter(r=>r.status==="Mới"||r.status==="Khách đồng ý").length+")":""}</button>`:""}</div><div id="tb"></div>`;
+if($("#dl"))$("#dl").onclick=dl;$("#lo").onclick=()=>{sessionStorage.removeItem("lh_ok");localStorage.removeItem("lh_sb");OD=PRD=CBD=EMD=null;ok=false;draw()};
 $$("[data-t]",A).forEach(b=>b.onclick=()=>{tab=b.dataset.t;w=null;draw()});
 const tb=$("#tb"),DK=dupKeys();
 if(tab==="pr"&&SB.on){const R=await getPR();
@@ -294,6 +295,28 @@ const i=$("[data-f=aff]",$('[data-cb="'+r0.id+'"]',tb));if(i)i.value=j.link;r0.a
 if($("#rcb"))$("#rcb").onclick=()=>{CBD=null;draw()};
 $$("[data-cs]",tb).forEach(b=>b.onclick=()=>saveCB(b.dataset.cs,false));
 $$("[data-cp2]",tb).forEach(b=>b.onclick=()=>{if(confirm("Xác nhận bạn đã chuyển tiền hoàn cho khách này?"))saveCB(b.dataset.cp2,true)});
+return}
+if(tab==="em"&&SB.on){const R=await getEM();
+tb.innerHTML=`<p><button class="btn sec sm" id="rem">Tải lại</button> <span class="muted">${R.filter(r=>r.status==="Mới").length} yêu cầu mới · ${R.filter(r=>r.status==="Khách đồng ý").length} khách đã đồng ý chờ đi mua</span></p>`+(R.length?R.map(r=>`<div class="cbx" data-em="${r.id}"><div><b>${esc(r.code)}</b> · ${esc(dmy(r.created_at))} · ${esc(r.name)} · <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a></div>
+<div>Nơi mua: <b>${esc(r.buy_place)}</b> · <a href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(r.buy_place)}&destination=${encodeURIComponent(r.deliver_addr)}&travelmode=driving" target="_blank" rel="noopener">Xem đường đi</a> (khách ghi ${+r.distance_km||0} km)</div>
+<div>Giao tới: ${esc(r.deliver_addr)} · Người nhận: ${esc(r.recv_name||"")} <a href="tel:${esc(r.recv_phone)}">${esc(r.recv_phone)}</a>${r.when_pref?` · Giờ nhận: ${esc(r.when_pref)}`:""}</div>
+<div>${(Array.isArray(r.items)?r.items:[]).map(i=>`• ${esc(i.n)} x${+i.q||1}${+i.p?` (~${vnd(+i.p)})`:""}${i.t?` — ${esc(i.t)}`:""}`).join("<br>")}</div>
+${r.note?`<div>Ghi chú khách: ${esc(r.note)}</div>`:""}
+<div class="muted">Khách ước tính: hàng ${vnd(r.est_goods)} · tổng ${vnd(r.est_total)} · ${esc(r.payment)}</div>
+<div class="row2"><label>Tiền hàng thực tế (₫)<input data-f="qg" inputmode="numeric" value="${r.quote_goods||""}"></label><label>Phí mua hộ (₫)<input data-f="qs" inputmode="numeric" value="${r.quote_service||""}"></label><label>Phí chạy (₫)<input data-f="qh" inputmode="numeric" value="${r.quote_ship||""}"></label><label>Trạng thái<select data-f="st">${EST.map(s=>`<option ${s===r.status?"selected":""}>${s}</option>`).join("")}</select></label></div>
+<div>Tổng báo khách: <b>${vnd((+r.quote_goods||0)+(+r.quote_service||0)+(+r.quote_ship||0))}</b></div>
+<label>Ghi chú gửi khách (khách thấy khi tra cứu)<input data-f="note" value="${esc(r.admin_note||"")}" maxlength="300"></label>
+<div class="acts"><button class="btn sm" data-es="${r.id}">Lưu</button><button class="btn sec sm" data-eq="${r.id}">Lưu và báo giá</button></div></div>`).join(""):"<p>Chưa có yêu cầu mua hộ nào.</p>");
+const saveEM=async(id,quote)=>{const card=$('[data-em="'+id+'"]',tb),g=f=>{const e=$("[data-f="+f+"]",card);return e?e.value:""},r0=EMD.find(z=>String(z.id)===String(id));if(!r0)return;
+const n=v=>Math.max(0,parseInt(String(v||"").replace(/[^\d]/g,""))||0),qg=n(g("qg")),qs=n(g("qs")),qh=n(g("qh"));
+if(qg>2000000){alert("Tiền hàng tối đa 2.000.000₫ mỗi đơn.");return}
+if(quote&&!(qg+qs+qh)){alert("Hãy nhập tiền hàng, phí mua hộ và phí chạy trước khi báo giá.");return}
+const json={quote_goods:qg,quote_service:qs,quote_ship:qh,status:g("st")||r0.status,admin_note:String(g("note")||"").trim().slice(0,300)};
+if(quote&&(json.status==="Mới"||json.status==="Đã báo giá"))json.status="Đã báo giá";
+try{Object.assign(r0,await patchRow("errands",id,json));draw()}catch(e){alert(e.message)}};
+if($("#rem"))$("#rem").onclick=()=>{EMD=null;draw()};
+$$("[data-es]",tb).forEach(b=>b.onclick=()=>saveEM(b.dataset.es,false));
+$$("[data-eq]",tb).forEach(b=>b.onclick=()=>saveEM(b.dataset.eq,true));
 return}
 if(tab==="o"){const oo=O.map(o=>SB.on?{id:o.code,rid:o.id,time:new Date(o.created_at).toLocaleString("vi-VN"),name:o.name,phone:o.phone,addr:o.addr,note:o.note,items:o.items||[],total:o.total,status:o.status}:o);
 tb.innerHTML=(SB.on?'<p><button class="btn sec sm" id="ro">Tải lại đơn hàng</button></p>':"")+(oo.length?`<div class="tw"><table><thead><tr><th>Mã</th><th>Khách hàng</th><th>Sản phẩm</th><th>Tổng</th>${SB.on?"<th>Trạng thái</th>":""}</tr></thead><tbody>${oo.map(o=>`<tr><td>${esc(o.id)}<br><small>${esc(o.time)}</small></td><td>${esc(o.name)}<br>${esc(o.phone)}<br><small>${esc(o.addr)}</small>${o.note?`<br><small>Ghi chú: ${esc(o.note)}</small>`:""}</td><td>${o.items.map(esc).join("<br>")}</td><td>${vnd(o.total)}</td>${SB.on?`<td><select data-st="${o.rid}" aria-label="Trạng thái đơn">${["Mới","Đã gọi","Đang giao","Hoàn thành","Hủy"].map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select></td>`:""}</tr>`).join("")}</tbody></table></div>`:"<p>Chưa có đơn hàng nào.</p>");

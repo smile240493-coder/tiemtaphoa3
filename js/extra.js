@@ -220,7 +220,121 @@
     });
   }
 
+  /* ===== Mua hộ ===== */
+  var EL = { 'Mới': "Đã nhận yêu cầu, đang chờ chúng tôi xác nhận", 'Đã báo giá': "Đã báo giá, chờ bạn đồng ý", 'Khách đồng ý': "Bạn đã đồng ý, sắp đi mua", 'Đang đi mua': "Đang đi mua hàng", 'Đã mua': "Đã mua xong, chuẩn bị giao", 'Đang giao': "Đang giao tới người nhận", 'Hoàn thành': "Hoàn thành", 'Đã hủy': "Đã hủy" };
+  function errandCfg() {
+    var m = C.muaHo || {}, n = function (v, d) { v = +v; return isFinite(v) && v >= 0 ? v : d; };
+    return { base: n(m.baseFee, 15000), baseKm: n(m.baseKm, 3), perKm: n(m.perKm, 5000), svc: n(m.serviceFee, 20000), svcPct: n(m.servicePercent, 3), cap: n(m.maxGoods, 2000000) };
+  }
+  function errandFee(goods, km, c) {
+    var ship = c.base + Math.max(0, Math.ceil(km - c.baseKm)) * c.perKm;
+    var svc = Math.max(c.svc, Math.round(goods * c.svcPct / 100 / 1000) * 1000);
+    return { ship: ship, svc: svc, total: goods + ship + svc };
+  }
+  function initErrand() {
+    var c = errandCfg(), f1 = $("ef1"), f2 = $("ef2"), box = $("eitems"), MAX = 10;
+    var set = function (k, t) { var e = document.querySelector('[data-e="' + k + '"]'); if (e) e.textContent = t; };
+    set("base", vnd(c.base)); set("basekm", c.baseKm); set("perkm", vnd(c.perKm)); set("svc", vnd(c.svc)); set("svcp", c.svcPct); set("cap", vnd(c.cap));
+    function addRow() {
+      if (box.children.length >= MAX) return;
+      var d = document.createElement("div"); d.className = "cbx"; d.setAttribute("data-row", "1");
+      d.innerHTML = '<label>Tên món cần mua<input data-k="n" required maxlength="100" placeholder="Ví dụ: Sữa tươi Vinamilk 1 lít"></label>' +
+        '<div class="row2"><label>Số lượng<input data-k="q" type="number" min="1" max="99" value="1" inputmode="numeric"></label>' +
+        '<label>Giá ước tính 1 món (₫)<input data-k="p" type="number" min="0" max="2000000" step="1000" inputmode="numeric" value="0"></label></div>' +
+        '<label>Ghi chú (nhãn hiệu, kích cỡ, link sản phẩm...)<input data-k="t" maxlength="150"></label>' +
+        '<button class="btn sec sm" type="button" data-del="1">Xóa món này</button>';
+      box.appendChild(d); upd();
+    }
+    function rows() {
+      return Array.prototype.map.call(box.querySelectorAll("[data-row]"), function (r) {
+        var g = function (k) { var e = r.querySelector('[data-k="' + k + '"]'); return e ? e.value : ""; };
+        return { n: String(g("n")).trim().slice(0, 100), q: Math.min(99, Math.max(1, parseInt(g("q"), 10) || 1)), p: Math.min(2000000, Math.max(0, parseInt(g("p"), 10) || 0)), t: String(g("t")).trim().slice(0, 150) };
+      });
+    }
+    function calc() {
+      var goods = rows().reduce(function (s, r) { return s + r.q * r.p; }, 0), km = Math.max(0, parseFloat(f1.elements.km.value) || 0);
+      return { goods: goods, km: km, fee: errandFee(goods, km, c) };
+    }
+    function upd() {
+      var x = calc();
+      $("eest").innerHTML = "Ước tính: tiền hàng <b>" + vnd(x.goods) + "</b> + phí chạy <b>" + vnd(x.fee.ship) + "</b> (" + x.km + " km) + phí mua hộ <b>" + vnd(x.fee.svc) + "</b> = <b>" + vnd(x.fee.total) + "</b>. Giá chính thức được báo lại sau khi xác nhận món và theo hóa đơn thực tế." + (x.goods > c.cap ? '<br><b style="color:#b8101f">Giá trị hàng vượt mức tối đa ' + vnd(c.cap) + ' mỗi đơn, bạn hãy tách thành nhiều đơn.</b>' : "");
+      var a = encodeURIComponent(String(f1.elements.place.value || "")), b = encodeURIComponent(String(f1.elements.addr.value || ""));
+      $("emap").href = "https://www.google.com/maps/dir/?api=1&origin=" + a + "&destination=" + b + "&travelmode=driving";
+    }
+    box.addEventListener("click", function (e) {
+      var t = e.target;
+      if (t && t.getAttribute && t.getAttribute("data-del")) { if (box.children.length > 1) { box.removeChild(t.parentNode); upd(); } }
+    });
+    f1.addEventListener("input", upd);
+    $("eadd").addEventListener("click", addRow);
+    addRow();
+    f1.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var out = $("em1"), f = new FormData(f1);
+      if (f.get("website")) return;
+      var name = field(f, "name", 80), phone = field(f, "phone", 15), rphone = field(f, "rphone", 15), place = field(f, "place", 200), addr = field(f, "addr", 250);
+      var items = rows().filter(function (r) { return r.n; }), x = calc();
+      if (!/^0\d{9}$/.test(phone) || !/^0\d{9}$/.test(rphone)) return msg(out, "Số điện thoại cần đủ 10 chữ số, bắt đầu bằng 0.", true);
+      if (!items.length) return msg(out, "Bạn hãy nhập ít nhất một món cần mua.", true);
+      if (x.goods > c.cap) return msg(out, "Giá trị hàng vượt mức tối đa " + vnd(c.cap) + " mỗi đơn, bạn hãy tách thành nhiều đơn.", true);
+      if (!(x.km >= 0.5 && x.km <= 60)) return msg(out, "Quãng đường cần từ 0,5 đến 60 km.", true);
+      if (!ON) return msg(out, 'Tính năng này cần kết nối cơ sở dữ liệu. Bạn vui lòng nhắn danh sách qua <a href="' + ZALO + '" target="_blank" rel="noopener">Zalo</a> nhé.', true);
+      var b = f1.querySelector("button[class='btn']") || f1.querySelector(".btn:last-of-type"); b.disabled = true;
+      try {
+        var code = "", done = false;
+        for (var t = 0; t < 3 && !done; t++) {
+          code = "MH" + rand(6);
+          var r = await api("/rest/v1/errands", { json: { code: code, name: name, phone: phone, recv_name: field(f, "rname", 80), recv_phone: rphone, buy_place: place, deliver_addr: addr, items: items, est_goods: x.goods, distance_km: Math.round(x.km * 10) / 10, est_total: x.fee.total, when_pref: field(f, "when", 60), payment: field(f, "pay", 40), note: field(f, "note", 500) }, headers: { Prefer: "return=minimal" } });
+          if (r.ok) done = true; else if (r.status !== 409) await fail("insert", r);
+        }
+        if (!done) throw new Error("code");
+        hook({ id: code, name: name, phone: phone, addr: addr + " (Mua hộ, nhận: " + rphone + ")", note: "Mua hộ tại " + place + " · " + x.km + " km · " + field(f, "note", 200), total: x.fee.total, items: items.map(function (i) { return "[Mua hộ] " + i.n + " x" + i.q + (i.p ? " (~" + vnd(i.p) + ")" : ""); }) });
+        msg(out, "✅ Đã gửi yêu cầu. <b>Mã của bạn: " + code + "</b> (hãy lưu lại cùng số điện thoại để tra cứu). Chúng tôi sẽ liên hệ xác nhận món và báo giá chính thức sớm nhất. Ước tính tạm tính: <b>" + vnd(x.fee.total) + "</b>.");
+        f1.reset(); box.innerHTML = ""; addRow();
+      } catch (err) { msg(out, 'Chưa gửi được yêu cầu, bạn thử lại hoặc nhắn qua <a href="' + ZALO + '" target="_blank" rel="noopener">Zalo</a> nhé.' + why(err), true); }
+      finally { b.disabled = false; }
+    });
+    var last = null;
+    async function look(code, phone, out) {
+      var r = await api("/rest/v1/rpc/errand_lookup", { json: { p_code: code, p_phone: phone } });
+      var rows2 = r.ok ? await r.json() : [];
+      if (!rows2.length) return msg(out, "Không tìm thấy yêu cầu khớp mã và số điện thoại. Bạn kiểm tra lại giúp nhé.", true);
+      var q = rows2[0], h = "<b>Mã " + esc(q.code) + "</b><br>Tình trạng: <b>" + esc(EL[q.status] || q.status) + "</b><br>Nơi mua: " + esc(q.buy_place) + "<br>Giao tới: " + esc(q.deliver_addr) + " (nhận: " + esc(q.recv_name || "") + " " + esc(q.recv_phone) + ")";
+      h += "<br>Món: " + (Array.isArray(q.items) ? q.items.map(function (i) { return esc(i.n) + " x" + (+i.q || 1); }).join(", ") : "");
+      var tot = (+q.quote_goods || 0) + (+q.quote_service || 0) + (+q.quote_ship || 0);
+      if (tot > 0) h += "<br><br>Báo giá: tiền hàng " + vnd(q.quote_goods) + " + phí mua hộ " + vnd(q.quote_service) + " + phí chạy " + vnd(q.quote_ship) + " = <b>" + vnd(tot) + "</b>";
+      else h += "<br>Ước tính ban đầu: " + vnd(q.est_total);
+      if (q.admin_note) h += "<br>Ghi chú: " + esc(q.admin_note);
+      if (q.status === "Đã báo giá") h += '<br><br><button class="btn sm" type="button" data-r="1">Đồng ý báo giá</button> <button class="btn sec sm" type="button" data-r="0">Hủy yêu cầu</button>';
+      else if (q.status === "Mới" || q.status === "Khách đồng ý") h += '<br><br><button class="btn sec sm" type="button" data-r="0">Hủy yêu cầu</button>';
+      last = { code: code, phone: phone }; msg(out, h);
+    }
+    f2.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var out = $("em2"), f = new FormData(f2);
+      if (f.get("website")) return;
+      if (!ON) return msg(out, "Tính năng này cần kết nối cơ sở dữ liệu.", true);
+      var b = f2.querySelector("button.btn"); b.disabled = true;
+      try { await look(field(f, "code", 20).toUpperCase(), field(f, "phone", 15), out); }
+      catch (err) { msg(out, "Chưa tra cứu được, bạn thử lại sau nhé.", true); }
+      finally { b.disabled = false; }
+    });
+    $("em2").addEventListener("click", async function (e) {
+      var t = e.target, v = t && t.getAttribute && t.getAttribute("data-r");
+      if (v === null || v === undefined || !last) return;
+      if (v === "0" && !window.confirm("Bạn chắc chắn muốn hủy yêu cầu này?")) return;
+      t.disabled = true;
+      try {
+        var r = await api("/rest/v1/rpc/errand_reply", { json: { p_code: last.code, p_phone: last.phone, p_accept: v === "1" } });
+        var ok = r.ok ? await r.json() : false;
+        if (!ok) return msg($("em2"), "Không cập nhật được (có thể yêu cầu đã chuyển sang bước khác). Bạn tra cứu lại giúp nhé.", true);
+        await look(last.code, last.phone, $("em2"));
+      } catch (err) { msg($("em2"), "Chưa gửi được, bạn thử lại sau nhé.", true); }
+    });
+  }
+
   if (page === "photo" && $("pf")) initPhoto();
+  if (page === "errand" && $("ef1")) initErrand();
   if (page === "cashback" && $("cf1")) initCashback();
-  if (typeof module !== "undefined") module.exports = { isShopee: isShopee, affLink: affLink, rand: rand };
+  if (typeof module !== "undefined") module.exports = { isShopee: isShopee, affLink: affLink, rand: rand, errandFee: errandFee, errandCfg: errandCfg };
 })();

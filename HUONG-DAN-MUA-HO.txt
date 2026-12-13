@@ -1,0 +1,21 @@
+THÊM TAB "MUA HỘ" CHO WEB
+
+BƯỚC 1 - Supabase (bắt buộc): vào Supabase > SQL Editor > dán toàn bộ supabase-mua-ho.sql > Run.
+   Nếu trước đó bạn đã chạy supabase-chia-se.sql thì chạy thêm go-bo-chia-se.sql (gỡ phần chia sẻ). Chưa chạy thì bỏ qua file này.
+
+BƯỚC 2 - GitHub: giải nén, chép đè vào repo, giữ nguyên thư mục:
+   mua-ho.html, hoan-tien-shopee.html, sitemap.xml, js/app.js, js/extra.js, api/aff.js
+   KHÔNG chép đè js/config.js của bạn.
+
+BƯỚC 3 (tùy chọn) - chỉnh bảng phí: thêm vào trong window.CFG của js/config.js (nhớ có dấu phẩy):
+   muaHo: { baseFee: 15000, baseKm: 3, perKm: 5000, serviceFee: 20000, servicePercent: 3, maxGoods: 2000000 },
+   (không thêm thì web dùng đúng các số này. Đây là mức tham khảo theo Grab, bạn nên sửa theo chi phí thật của mình.)
+
+CÁCH DÙNG
+ - Khách vào menu "Mua hộ", điền món, nơi mua, km, người nhận (tên + SĐT) và địa chỉ giao. Web tính phí tạm tính ngay.
+ - Admin (quan-tri) > tab "Mua hộ": xem yêu cầu, bấm "Xem đường đi", nhập tiền hàng thực tế + phí mua hộ + phí chạy,
+   bấm "Lưu và báo giá". Khách tra cứu bằng mã MH... + SĐT, bấm "Đồng ý báo giá" hoặc "Hủy".
+ - Sau đó bạn đổi trạng thái: Đang đi mua > Đã mua > Đang giao > Hoàn thành.
+ - Đơn cũng được gửi vào Google Sheet qua orderHook như đơn thường (nếu bạn đã cấu hình).
+
+NÊN LÀM KHI NHẬN ĐƠN THẬT: chụp hóa đơn và ảnh hàng gửi khách trước khi giao; nếu giá khác giá khách nhập thì báo lại và chờ khách đồng ý.
