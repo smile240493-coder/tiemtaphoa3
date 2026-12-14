@@ -10,7 +10,7 @@ BƯỚC 2 - GitHub: giải nén, chép đè vào repo, giữ nguyên thư mục:
    KHÔNG chép đè js/config.js của bạn.
 
 BƯỚC 3 (tùy chọn) - chỉnh bảng phí: thêm vào trong window.CFG của js/config.js (nhớ có dấu phẩy):
-   muaHo: { baseFee: 15000, baseKm: 3, perKm: 5000, serviceFee: 20000, servicePercent: 3, maxGoods: 2000000 },
+   muaHo: { baseFee: 15000, baseKm: 3, perKm: 3000, serviceFee: 20000, servicePercent: 3, maxGoods: 2000000 },
    (không thêm thì web dùng đúng các số này. Đây là mức tham khảo theo Grab, bạn nên sửa theo chi phí thật của mình.)
 
 CÁCH DÙNG

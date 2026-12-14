@@ -224,7 +224,7 @@
   var EL = { 'Mới': "Đã nhận yêu cầu, đang chờ chúng tôi xác nhận", 'Đã báo giá': "Đã báo giá, chờ bạn đồng ý", 'Khách đồng ý': "Bạn đã đồng ý, sắp đi mua", 'Đang đi mua': "Đang đi mua hàng", 'Đã mua': "Đã mua xong, chuẩn bị giao", 'Đang giao': "Đang giao tới người nhận", 'Hoàn thành': "Hoàn thành", 'Đã hủy': "Đã hủy" };
   function errandCfg() {
     var m = C.muaHo || {}, n = function (v, d) { v = +v; return isFinite(v) && v >= 0 ? v : d; };
-    return { base: n(m.baseFee, 15000), baseKm: n(m.baseKm, 3), perKm: n(m.perKm, 5000), svc: n(m.serviceFee, 20000), svcPct: n(m.servicePercent, 3), cap: n(m.maxGoods, 2000000) };
+    return { base: n(m.baseFee, 15000), baseKm: n(m.baseKm, 3), perKm: n(m.perKm, 3000), svc: n(m.serviceFee, 20000), svcPct: n(m.servicePercent, 3), cap: n(m.maxGoods, 2000000) };
   }
   function errandFee(goods, km, c) {
     var ship = c.base + Math.max(0, Math.ceil(km - c.baseKm)) * c.perKm;
