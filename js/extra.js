@@ -235,7 +235,7 @@
     var c = errandCfg(), f1 = $("ef1"), f2 = $("ef2"), box = $("eitems"), MAX = 10;
     var set = function (k, t) { var e = document.querySelector('[data-e="' + k + '"]'); if (e) e.textContent = t; };
     set("base", vnd(c.base)); set("basekm", c.baseKm); set("perkm", vnd(c.perKm)); set("svc", vnd(c.svc)); set("svcp", c.svcPct); set("cap", vnd(c.cap));
-    function addRow() {
+    function addRow(pre) {
       if (box.children.length >= MAX) return;
       var d = document.createElement("div"); d.className = "cbx"; d.setAttribute("data-row", "1");
       d.innerHTML = '<label>Tên món cần mua<input data-k="n" required maxlength="100" placeholder="Ví dụ: Sữa tươi Vinamilk 1 lít"></label>' +
@@ -243,7 +243,38 @@
         '<label>Giá ước tính 1 món (₫)<input data-k="p" type="number" min="0" max="2000000" step="1000" inputmode="numeric" value="0"></label></div>' +
         '<label>Ghi chú (nhãn hiệu, kích cỡ, link sản phẩm...)<input data-k="t" maxlength="150"></label>' +
         '<button class="btn sec sm" type="button" data-del="1">Xóa món này</button>';
-      box.appendChild(d); upd();
+      box.appendChild(d);
+      if (pre) { d.querySelector('[data-k="n"]').value = pre.n || ""; d.querySelector('[data-k="p"]').value = pre.p || 0; if (pre.t) d.querySelector('[data-k="t"]').value = pre.t; }
+      upd();
+    }
+    function pick(m) {
+      var first = box.children[0], n0 = first && first.querySelector('[data-k="n"]');
+      if (box.children.length === 1 && n0 && !String(n0.value).trim()) { n0.value = m.name; first.querySelector('[data-k="p"]').value = m.price; }
+      else if (box.children.length >= MAX) return window.alert("Tối đa " + MAX + " món mỗi đơn.");
+      else addRow({ n: m.name, p: m.price });
+      if (m.place && !String(f1.elements.place.value || "").trim()) f1.elements.place.value = m.place;
+      upd();
+    }
+    async function loadMenu() {
+      if (!ON) return;
+      try {
+        var r = await fetch(URLB + "/rest/v1/errand_menu?select=id,place,name,price,note&active=eq.true&order=place.asc,name.asc&limit=200", { headers: { apikey: KEY } });
+        var list = r.ok ? await r.json() : [];
+        if (!Array.isArray(list) || !list.length) return;
+        var g = {}, h = "";
+        list.forEach(function (m) { (g[m.place || "Khác"] = g[m.place || "Khác"] || []).push(m); });
+        Object.keys(g).forEach(function (k) {
+          h += '<p style="margin:10px 0 4px"><b>' + esc(k) + "</b></p>";
+          g[k].forEach(function (m) { h += '<div class="cbx" style="grid-template-columns:1fr auto;align-items:center"><div>' + esc(m.name) + " · <b>" + vnd(m.price) + "</b>" + (m.note ? "<br><small>" + esc(m.note) + "</small>" : "") + '</div><button type="button" class="btn sm" data-m="' + (+m.id) + '">Chọn</button></div>'; });
+        });
+        $("emenul").innerHTML = h; $("emenu").style.display = "";
+        $("emenul").addEventListener("click", function (e) {
+          var id = e.target && e.target.getAttribute && e.target.getAttribute("data-m");
+          if (!id) return;
+          var m = list.filter(function (x) { return String(x.id) === id; })[0];
+          if (m) pick(m);
+        });
+      } catch (err) {}
     }
     function rows() {
       return Array.prototype.map.call(box.querySelectorAll("[data-row]"), function (r) {
@@ -267,7 +298,7 @@
     });
     f1.addEventListener("input", upd);
     $("eadd").addEventListener("click", addRow);
-    addRow();
+    addRow(); loadMenu();
     f1.addEventListener("submit", async function (e) {
       e.preventDefault();
       var out = $("em1"), f = new FormData(f1);

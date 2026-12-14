@@ -3,6 +3,8 @@ THÊM TAB "MUA HỘ" CHO WEB
 BƯỚC 1 - Supabase (bắt buộc): vào Supabase > SQL Editor > dán toàn bộ supabase-mua-ho.sql > Run.
    Nếu trước đó bạn đã chạy supabase-chia-se.sql thì chạy thêm go-bo-chia-se.sql (gỡ phần chia sẻ). Chưa chạy thì bỏ qua file này.
 
+BƯỚC 1B - Thực đơn: dán thêm supabase-mua-ho-menu.sql vào SQL Editor > Run.
+
 BƯỚC 2 - GitHub: giải nén, chép đè vào repo, giữ nguyên thư mục:
    mua-ho.html, hoan-tien-shopee.html, sitemap.xml, js/app.js, js/extra.js, api/aff.js
    KHÔNG chép đè js/config.js của bạn.
@@ -19,3 +21,5 @@ CÁCH DÙNG
  - Đơn cũng được gửi vào Google Sheet qua orderHook như đơn thường (nếu bạn đã cấu hình).
 
 NÊN LÀM KHI NHẬN ĐƠN THẬT: chụp hóa đơn và ảnh hàng gửi khách trước khi giao; nếu giá khác giá khách nhập thì báo lại và chờ khách đồng ý.
+
+THỰC ĐƠN: vào quan-tri > tab "Thực đơn mua hộ" > nhập quán, tên món, giá > Thêm món. Khách ở trang Mua hộ thấy danh sách và bấm "Chọn" để thêm vào đơn. Có thể sửa giá, tạm ẩn hoặc xóa món.
