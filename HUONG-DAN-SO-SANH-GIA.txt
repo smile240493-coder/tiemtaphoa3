@@ -1,14 +1,11 @@
-SO SÁNH GIÁ SHOPEE VỚI GIÁ TRÊN WEB
+SO SÁNH GIÁ SHOPEE (NHẬP TAY, KHÔNG CẦN API)
 
-Chép đè lên GitHub (giữ nguyên js/config.js): js/app.js, css/style.css, api/gia-shopee.js
-Không cần chạy SQL. Cần SHOPEE_APP_ID và SHOPEE_SECRET trong Vercel > Settings > Environment Variables
-(đã có nếu bạn đang dùng tính năng đổi link hoàn tiền). Sau khi thêm biến mới phải Redeploy.
+Chép đè lên GitHub (giữ nguyên js/config.js): js/app.js, css/style.css. Không cần chạy SQL, không cần khóa Shopee.
+Nếu trước đó đã chép api/gia-shopee.js lên GitHub thì xóa file này đi (không còn dùng).
 
-Cách hoạt động: ở trang chi tiết sản phẩm, web tìm sản phẩm tên giống trên Shopee (Shopee Affiliate API),
-lấy giá thấp nhất trong các kết quả khớp tên và so với giá của bạn. Nút "So sánh ›" mở sản phẩm đó bằng link tiếp thị liên kết của bạn.
-Kết quả được lưu tạm 6 giờ nên không gọi Shopee mỗi lần khách xem.
-Không tìm được sản phẩm khớp thì khung tự ẩn.
-
-TẮT TÍNH NĂNG: thêm vào window.CFG trong js/config.js:  compareShopee: false,
-
-MẸO: đặt tên sản phẩm giống tên trên Shopee (thương hiệu + model + dung lượng) để khớp chính xác.
+CÁCH DÙNG: quan-tri > Sản phẩm > Sửa sản phẩm > điền
+ - "Giá Shopee để so sánh": giá thấp nhất bạn thấy trên Shopee.
+ - "Link sản phẩm trên Shopee": nút "So sánh ›" sẽ mở link này (tự gắn mã tiếp thị liên kết của bạn nếu config.js có shopeeAffiliateId).
+Để trống giá Shopee thì sản phẩm không hiện khung so sánh.
+Khung chỉ hiện ở trang chi tiết sản phẩm. Giá Shopee đổi thường xuyên, bạn nên cập nhật định kỳ.
+TẮT TOÀN BỘ: thêm vào window.CFG trong js/config.js:  compareShopee: false,
