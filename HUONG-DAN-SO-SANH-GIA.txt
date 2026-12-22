@@ -1,0 +1,14 @@
+SO SÁNH GIÁ SHOPEE VỚI GIÁ TRÊN WEB
+
+Chép đè lên GitHub (giữ nguyên js/config.js): js/app.js, css/style.css, api/gia-shopee.js
+Không cần chạy SQL. Cần SHOPEE_APP_ID và SHOPEE_SECRET trong Vercel > Settings > Environment Variables
+(đã có nếu bạn đang dùng tính năng đổi link hoàn tiền). Sau khi thêm biến mới phải Redeploy.
+
+Cách hoạt động: ở trang chi tiết sản phẩm, web tìm sản phẩm tên giống trên Shopee (Shopee Affiliate API),
+lấy giá thấp nhất trong các kết quả khớp tên và so với giá của bạn. Nút "So sánh ›" mở sản phẩm đó bằng link tiếp thị liên kết của bạn.
+Kết quả được lưu tạm 6 giờ nên không gọi Shopee mỗi lần khách xem.
+Không tìm được sản phẩm khớp thì khung tự ẩn.
+
+TẮT TÍNH NĂNG: thêm vào window.CFG trong js/config.js:  compareShopee: false,
+
+MẸO: đặt tên sản phẩm giống tên trên Shopee (thương hiệu + model + dung lượng) để khớp chính xác.
