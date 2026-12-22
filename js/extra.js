@@ -365,7 +365,94 @@
   }
 
   if (page === "photo" && $("pf")) initPhoto();
+  /* ===== Tra cứu vận đơn ===== */
+  var CARRIERS = [
+    { k: "GHN", n: "Giao Hàng Nhanh (GHN)", u: "https://donhang.ghn.vn/" },
+    { k: "GHTK", n: "Giao Hàng Tiết Kiệm (GHTK)", u: "https://i.ghtk.vn/{c}" },
+    { k: "J&T", n: "J&T Express", u: "https://jtexpress.vn/vi/tracking" },
+    { k: "SPX", n: "SPX Express (Shopee Express)", u: "https://spx.vn/track" },
+    { k: "Viettel Post", n: "Viettel Post", u: "https://viettelpost.com.vn/tra-cuu-hanh-trinh-don/" },
+    { k: "VNPost", n: "VNPost", u: "https://www.vnpost.vn/" },
+    { k: "Ninja Van", n: "Ninja Van", u: "https://www.ninjavan.co/vi-vn/tracking" },
+    { k: "LEX", n: "LEX (Lazada Express)", u: "https://lex.vn/tracking" }
+  ];
+  function guessCarrier(c) {
+    c = String(c || "").trim().toUpperCase().replace(/\s+/g, "");
+    if (/^SPX/.test(c)) return "SPX";
+    if (/^[A-Z]{2}\d{9}VN$/.test(c)) return "VNPost";
+    if (/^S\d+\.[A-Z0-9.]+$/.test(c)) return "GHTK";
+    if (/^(NV|NJV)/.test(c)) return "Ninja Van";
+    if (/^(LEX|LZD)/.test(c)) return "LEX";
+    if (/^8\d{11}$/.test(c)) return "J&T";
+    return "";
+  }
+  function carrierByName(n) {
+    n = String(n || "").toLowerCase();
+    return CARRIERS.filter(function (x) { return n.indexOf(x.k.toLowerCase()) >= 0 || n.indexOf(x.n.toLowerCase().split(" (")[0]) >= 0; })[0] || null;
+  }
+  function trackBtns(code, only) {
+    var list = only ? [only] : CARRIERS;
+    return '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">' + list.map(function (x) {
+      return '<a class="btn' + (only ? "" : " sec") + ' sm" href="' + esc(x.u.replace("{c}", encodeURIComponent(code))) + '" target="_blank" rel="noopener" data-copy="' + esc(code) + '">' + esc(x.n.split(" (")[0]) + "</a>";
+    }).join("") + "</div>";
+  }
+  function initTrack() {
+    var dmy = function (t) { try { return new Date(t).toLocaleDateString("vi-VN"); } catch (e) { return ""; } };
+    var f1 = $("tf1"), f2 = $("tf2");
+    var STEP = ["Mới", "Đã gọi", "Đang giao", "Hoàn thành"];
+    function copy(t) { try { if (navigator.clipboard) navigator.clipboard.writeText(t); } catch (e) {} }
+    document.addEventListener("click", function (e) {
+      var a = e.target && e.target.closest ? e.target.closest("[data-copy]") : null;
+      if (a) copy(a.getAttribute("data-copy"));
+    });
+    f1.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var out = $("tm1"), f = new FormData(f1);
+      if (f.get("website")) return;
+      var code = field(f, "code", 30).toUpperCase().replace(/\s+/g, ""), phone = field(f, "phone", 20).replace(/[^0-9]/g, "");
+      if (phone.length < 9) return msg(out, "Số điện thoại chưa đúng.", true);
+      if (!ON) return msg(out, 'Tính năng này cần kết nối cơ sở dữ liệu. Bạn nhắn <a href="' + ZALO + '" target="_blank" rel="noopener">Zalo</a> để được kiểm tra nhé.', true);
+      var b = f1.querySelector("button.btn"); b.disabled = true;
+      try {
+        if (/^MH/.test(code)) {
+          var r1 = await api("/rest/v1/rpc/errand_lookup", { json: { p_code: code, p_phone: phone } });
+          var a1 = r1.ok ? await r1.json() : [];
+          if (!a1.length) return msg(out, "Không tìm thấy đơn khớp mã và số điện thoại. Bạn kiểm tra lại giúp nhé.", true);
+          var q = a1[0];
+          return msg(out, "<b>Mã " + esc(q.code) + " (mua hộ)</b><br>Tình trạng: <b>" + esc(EL[q.status] || q.status) + "</b><br>Giao tới: " + esc(q.deliver_addr) + (q.admin_note ? "<br>Ghi chú: " + esc(q.admin_note) : ""));
+        }
+        var r = await api("/rest/v1/rpc/order_track", { json: { p_code: code, p_phone: phone } });
+        var rows = r.ok ? await r.json() : [];
+        if (!rows.length) return msg(out, "Không tìm thấy đơn khớp mã và số điện thoại. Bạn kiểm tra lại giúp nhé.", true);
+        var o = rows[0], idx = STEP.indexOf(o.status), items = Array.isArray(o.items) ? o.items : [];
+        var h = "<b>Mã " + esc(o.code) + "</b> · " + esc(dmy(o.created_at)) + "<br>Tình trạng: <b>" + esc(o.status) + "</b>";
+        if (o.status === "Hủy") h += "<br>Đơn đã hủy.";
+        else if (idx >= 0) h += '<br><small>' + STEP.map(function (s, i) { return (i <= idx ? "● " : "○ ") + s; }).join(" → ") + "</small>";
+        h += "<br>Sản phẩm: " + items.map(function (i) { return esc(typeof i === "string" ? i : JSON.stringify(i)); }).join("; ") + "<br>Tổng: <b>" + vnd(o.total) + "</b>";
+        if (o.tracking_no) {
+          var cr = carrierByName(o.carrier);
+          h += "<br><br>Đơn vị vận chuyển: <b>" + esc(o.carrier || "Đang cập nhật") + "</b><br>Mã vận đơn: <b>" + esc(o.tracking_no) + "</b>" + trackBtns(o.tracking_no, cr);
+          if (cr) h += '<p class="muted" style="margin:6px 0 0">Nếu trang hãng chưa tự điền, dán mã vận đơn đã được sao chép.</p>';
+        } else if (o.status === "Hủy") h += "";
+        else h += "<br><br>Đơn chưa có mã vận đơn, shop sẽ cập nhật ngay khi giao cho hãng vận chuyển.";
+        msg(out, h);
+      } catch (err) { msg(out, "Chưa tra cứu được, bạn thử lại sau nhé.", true); }
+      finally { b.disabled = false; }
+    });
+    f2.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var out = $("tm2"), code = field(new FormData(f2), "vd", 40).replace(/\s+/g, "");
+      if (code.length < 6) return msg(out, "Mã vận đơn quá ngắn, bạn kiểm tra lại nhé.", true);
+      copy(code);
+      var g = guessCarrier(code), c = g ? CARRIERS.filter(function (x) { return x.k === g; })[0] : null;
+      var h = c ? "Mã <b>" + esc(code) + "</b> có thể là của <b>" + esc(c.n) + "</b>. Bấm nút để mở trang theo dõi chính thức (mã đã được sao chép, dán vào ô tra cứu nếu cần)." + trackBtns(code, c) + '<p class="muted" style="margin:10px 0 4px">Không đúng hãng? Chọn hãng khác:</p>' + trackBtns(code)
+        : "Chưa nhận diện được hãng từ mã <b>" + esc(code) + "</b>. Hãy chọn hãng ghi trong tin nhắn giao hàng (mã đã được sao chép, dán vào ô tra cứu):" + trackBtns(code);
+      msg(out, h);
+    });
+  }
+
   if (page === "errand" && $("ef1")) initErrand();
+  if (page === "track" && $("tf1")) initTrack();
   if (page === "cashback" && $("cf1")) initCashback();
   if (typeof module !== "undefined") module.exports = { isShopee: isShopee, affLink: affLink, rand: rand, errandFee: errandFee, errandCfg: errandCfg };
 })();

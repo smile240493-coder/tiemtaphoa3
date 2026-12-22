@@ -1,0 +1,11 @@
+TRA CỨU VẬN ĐƠN
+
+1) Supabase: SQL Editor > dán supabase-van-don.sql > Run (thêm cột hãng + mã vận đơn cho bảng orders và hàm tra cứu).
+2) GitHub: chép đè tra-cuu-van-don.html, sitemap.xml, js/app.js, js/extra.js (giữ nguyên js/config.js).
+   Nếu chưa cập nhật giao diện cam/menu dưới thì dùng thêm menu-duoi.zip (css/style.css) đã gửi trước.
+
+CÁCH DÙNG
+- Admin (quan-tri) > tab Đơn hàng: mỗi đơn có cột "Vận đơn": chọn hãng, dán mã vận đơn, bấm Lưu. Đổi trạng thái sang "Đang giao".
+- Khách vào menu "Tra cứu đơn": nhập mã đơn + SĐT để xem trạng thái, hãng và mã vận đơn (có nút mở trang theo dõi chính thức của hãng).
+- Khách cũng có thể dán bất kỳ mã vận đơn nào (SPX, GHN, GHTK, J&T, Viettel Post, VNPost...) để web nhận diện hãng và mở đúng trang tra cứu.
+- Đơn mua hộ (mã MH...) cũng tra được ở cùng trang.
