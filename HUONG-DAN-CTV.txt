@@ -1,0 +1,24 @@
+CHƯƠNG TRÌNH CỘNG TÁC VIÊN (CTV) - 2 CẤP
+
+BƯỚC 1 - Supabase: mở SQL Editor, dán toàn bộ supabase-ctv.sql, bấm Run (chạy lại nhiều lần vẫn an toàn).
+BƯỚC 2 - GitHub: chép các file vào repo, ghi đè cùng tên:
+  cong-tac-vien.html, sitemap.xml, js/app.js, js/extra.js, css/style.css
+  (KHÔNG ghi đè js/config.js). Tùy chọn, thêm vào config.js:
+  ctv:{percent:10, refPercent:2, minPayout:200000}
+BƯỚC 3 - Vercel tự deploy. Mở /cong-tac-vien để đăng ký thử.
+
+CÁCH HOẠT ĐỘNG
+- CTV đăng ký ở trang Cộng tác viên (có thể nhập mã người giới thiệu).
+- Bạn vào Quản trị > "Cộng tác viên": chọn trạng thái "Đã duyệt", đặt % bán hàng và % giới thiệu rồi Lưu. (Để trống % khi duyệt = dùng mặc định 10% / 2%.)
+- CTV lấy link dạng ?ctv=MÃ, chia sẻ cho khách. Khách đặt hàng trong 30 ngày sẽ được gắn mã CTV.
+- Hoa hồng chỉ tính khi đơn chuyển "Hoàn thành" ở tab Đơn hàng.
+- CTV xem thu nhập ở "Trang CTV của tôi" bằng mã + số điện thoại.
+- Khi chuyển tiền cho CTV, bấm "Ghi nhận đã trả tiền" để trừ công nợ.
+
+GIỚI HẠN / LƯU Ý
+- Chỉ 2 cấp (CTV và người giới thiệu trực tiếp), không có cấp 3, không thu phí tuyển dụng, hoa hồng chỉ từ đơn bán thật. Đây là mô hình an toàn hơn đa cấp; vẫn nên hỏi tư vấn pháp lý nếu mở rộng.
+- Tối đa 60% bán hàng, 30% giới thiệu, tổng không quá 70%.
+- Hoa hồng tính theo % hiện tại (không lưu % tại thời điểm đặt đơn).
+- Tự mua bằng số điện thoại của chính CTV sẽ không được tính.
+- Hãy tự đặt thử 1 đơn qua link CTV để kiểm tra.
+- Nhớ đổi mật khẩu quản trị yếu trong config.js.

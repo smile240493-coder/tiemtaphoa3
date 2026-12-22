@@ -451,8 +451,106 @@
     });
   }
 
+  /* ===== Cộng tác viên ===== */
+  function ctvCfg() {
+    var m = C.ctv || {}, n = function (v, d) { v = +v; return isFinite(v) && v >= 0 ? v : d; };
+    return { pct: n(m.percent, 10), ref: n(m.refPercent, 2), min: n(m.minPayout, 200000) };
+  }
+  function initCtv() {
+    var c = ctvCfg(), f1 = $("cf1"), f2 = $("cf2"), dash = $("cdash"), LS = "lh_ctv_me";
+    var site = location.origin;
+    var ex = 500000;
+    $("cex").innerHTML = "Khách mua đơn <b>" + vnd(ex) + "</b> qua link của bạn, giao thành công: bạn nhận khoảng <b>" + vnd(ex * c.pct / 100) + "</b> (" + c.pct + "%). Bạn bè do bạn mời bán được đơn " + vnd(ex) + ", bạn nhận thêm khoảng <b>" + vnd(ex * c.ref / 100) + "</b> (" + c.ref + "%).";
+    var mn = document.querySelector('[data-c="min"]'); if (mn) mn.textContent = vnd(c.min);
+    try { var rf = new URLSearchParams(location.search).get("ref"); if (rf && /^[A-Za-z0-9]{3,12}$/.test(rf)) f1.elements.ref.value = rf.toUpperCase(); } catch (e) {}
+    try { var me = localStorage.getItem(LS); if (me) f2.elements.code.value = me; } catch (e) {}
+    var cp = function (t) { try { if (navigator.clipboard) navigator.clipboard.writeText(t); } catch (e) {} };
+    f1.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var out = $("cm1"), f = new FormData(f1);
+      if (f.get("website")) return;
+      var phone = field(f, "phone", 15).replace(/[^0-9]/g, "");
+      if (!/^0\d{9}$/.test(phone)) return msg(out, "Số điện thoại cần đủ 10 chữ số, bắt đầu bằng 0.", true);
+      if (!ON) return msg(out, 'Tính năng này cần kết nối cơ sở dữ liệu. Bạn nhắn <a href="' + ZALO + '" target="_blank" rel="noopener">Zalo</a> để đăng ký nhé.', true);
+      var b = f1.querySelector("button.btn"); b.disabled = true;
+      try {
+        var r = await api("/rest/v1/rpc/ctv_register", { json: { p_name: field(f, "name", 80), p_phone: phone, p_email: field(f, "email", 120), p_bank_name: field(f, "bank", 60), p_bank_no: field(f, "bno", 30), p_bank_owner: field(f, "bown", 80), p_parent: field(f, "ref", 12) } });
+        if (!r.ok) {
+          var tx = ""; try { tx = await r.text(); } catch (x) {}
+          if (tx.indexOf("EXISTS") >= 0) return msg(out, "Số điện thoại này đã đăng ký rồi. Bạn dùng mục 2 để xem thông tin, nếu quên mã hãy nhắn Zalo cho shop.", true);
+          throw new Error("rpc " + r.status);
+        }
+        var code = await r.json();
+        try { localStorage.setItem(LS, code); } catch (x) {}
+        hook({ id: code, name: field(f, "name", 80), phone: phone, addr: "(Đăng ký cộng tác viên)", note: "CTV mới, người giới thiệu: " + (field(f, "ref", 12) || "không"), total: 0, items: ["[CTV] Đăng ký cộng tác viên"] });
+        msg(out, "✅ Đã gửi đăng ký. <b>Mã CTV của bạn: " + esc(code) + "</b>. Hãy lưu lại cùng số điện thoại. Shop sẽ duyệt và báo tỉ lệ hoa hồng cho bạn, sau đó bạn vào mục 2 để lấy link.");
+        f1.reset(); f2.elements.code.value = code;
+      } catch (err) { msg(out, 'Chưa gửi được đăng ký, bạn thử lại hoặc nhắn <a href="' + ZALO + '" target="_blank" rel="noopener">Zalo</a> nhé.' + why(err), true); }
+      finally { b.disabled = false; }
+    });
+    var cur = null;
+    function money(n) { return vnd(+n || 0); }
+    function render(d) {
+      var h = "<hr><h3>" + esc(d.name) + " · " + esc(d.code) + "</h3><p>Trạng thái: <b>" + esc(d.status) + "</b></p>";
+      if (d.status !== "Đã duyệt") {
+        h += d.status === "Chờ duyệt" ? "<p>Shop đang duyệt tài khoản của bạn, thường trong vòng 24 giờ. Bạn quay lại mục này sau nhé.</p>" : "<p>Tài khoản đang bị khóa. Vui lòng liên hệ shop qua Zalo.</p>";
+        dash.innerHTML = h; dash.style.display = ""; return;
+      }
+      var link = site + "/?ctv=" + encodeURIComponent(d.code), inv = site + "/cong-tac-vien?ref=" + encodeURIComponent(d.code);
+      h += '<p class="note2">Hoa hồng bán hàng: <b>' + d.pct + "%</b> · Hoa hồng giới thiệu: <b>" + d.ref_pct + "%</b></p>";
+      h += '<div class="row2"><div class="cbx"><small>Doanh số hoàn thành</small><br><b>' + money(d.sold) + '</b></div><div class="cbx"><small>Hoa hồng bán hàng</small><br><b>' + money(d.earned) + '</b></div>' +
+        '<div class="cbx"><small>Hoa hồng giới thiệu</small><br><b>' + money(d.override) + '</b></div><div class="cbx"><small>Đã nhận</small><br><b>' + money(d.paid) + '</b></div></div>';
+      h += '<p class="note2" style="font-size:1.05rem">Còn được nhận: <b>' + money(d.owed) + "</b>" + (+d.owed > 0 && +d.owed < c.min ? " <small>(đủ " + vnd(c.min) + " shop sẽ chuyển khoản)</small>" : "") + "</p>";
+      h += "<h3>Link của bạn</h3><p>Link bán hàng (khách đặt qua link này tính cho bạn):<br><input readonly value=\"" + esc(link) + "\" onclick=\"this.select()\"> <button type=\"button\" class=\"btn sm\" data-cc=\"" + esc(link) + "\">Sao chép</button></p>";
+      h += '<p>Tạo link cho sản phẩm cụ thể: dán địa chỉ trang sản phẩm của shop<br><input id="clg" placeholder="' + esc(site) + '/san-pham/..."> <button type="button" class="btn sec sm" id="clb">Tạo link</button><br><input id="clo" readonly style="display:none;margin-top:6px"></p>';
+      h += "<p>Link mời bạn bè làm CTV:<br><input readonly value=\"" + esc(inv) + "\" onclick=\"this.select()\"> <button type=\"button\" class=\"btn sm\" data-cc=\"" + esc(inv) + "\">Sao chép</button></p>";
+      h += "<h3>Đơn hàng gần đây</h3>" + ((d.orders || []).length ? '<div class="tbl"><table><thead><tr><th>Mã đơn</th><th>Ngày</th><th>Trạng thái</th><th>Giá trị</th><th>Hoa hồng</th></tr></thead><tbody>' + d.orders.map(function (o) { return "<tr><td>" + esc(o.code) + "</td><td>" + esc(new Date(o.created_at).toLocaleDateString("vi-VN")) + "</td><td>" + esc(o.status) + "</td><td>" + money(o.total) + "</td><td>" + (o.status === "Hoàn thành" ? "<b>" + money(o.commission) + "</b>" : "-") + "</td></tr>"; }).join("") + "</tbody></table></div>" : "<p>Chưa có đơn nào qua link của bạn.</p>");
+      h += "<h3>Người bạn đã mời</h3>" + ((d.invited || []).length ? "<ul>" + d.invited.map(function (k) { return "<li>" + esc(k.name) + " · " + esc(k.status) + " · doanh số " + money(k.sold) + " · bạn nhận " + money(k.commission) + "</li>"; }).join("") + "</ul>" : "<p>Chưa có ai đăng ký qua link mời của bạn.</p>");
+      h += "<h3>Tài khoản nhận hoa hồng</h3><p>" + (d.bank ? "Hiện tại: <b>" + esc(d.bank) + "</b>" : "Bạn chưa cập nhật tài khoản nhận tiền.") + '</p><form id="cf3" class="form"><div class="row2"><label>Ngân hàng<input name="bank" required maxlength="60"></label><label>Số tài khoản<input name="bno" required inputmode="numeric" maxlength="30"></label></div><label>Tên chủ tài khoản<input name="bown" required maxlength="80"></label><button class="btn sm">Cập nhật tài khoản</button><div id="cm3" class="xmsg" hidden></div></form>';
+      dash.innerHTML = h; dash.style.display = "";
+      var g = $("clb");
+      if (g) g.addEventListener("click", function () {
+        var v = String($("clg").value || "").trim(), o = $("clo");
+        try { var u = new URL(v); if (u.origin !== site && u.hostname.replace(/^www\./, "") !== location.hostname.replace(/^www\./, "")) throw 0; u.searchParams.set("ctv", d.code); o.value = u.toString(); o.style.display = ""; o.select(); cp(o.value); }
+        catch (x) { o.value = "Dán đúng địa chỉ trang của shop (bắt đầu bằng " + site + ")"; o.style.display = ""; }
+      });
+      var f3 = $("cf3");
+      if (f3) f3.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var ff = new FormData(f3), out = $("cm3");
+        try {
+          var r = await api("/rest/v1/rpc/ctv_set_bank", { json: { p_code: cur.code, p_phone: cur.phone, p_bank_name: field(ff, "bank", 60), p_bank_no: field(ff, "bno", 30), p_bank_owner: field(ff, "bown", 80) } });
+          var ok = r.ok ? await r.json() : false;
+          msg(out, ok ? "Đã cập nhật tài khoản nhận hoa hồng." : "Chưa cập nhật được, bạn thử lại nhé.", !ok);
+          if (ok) await load(cur.code, cur.phone);
+        } catch (x) { msg(out, "Chưa cập nhật được, bạn thử lại nhé.", true); }
+      });
+    }
+    dash.addEventListener("click", function (e) { var t = e.target && e.target.getAttribute && e.target.getAttribute("data-cc"); if (t) { cp(t); e.target.textContent = "Đã chép"; } });
+    async function load(code, phone) {
+      var out = $("cm2");
+      var r = await api("/rest/v1/rpc/ctv_dashboard", { json: { p_code: code, p_phone: phone } });
+      var d = r.ok ? await r.json() : null;
+      if (!d) { dash.style.display = "none"; return msg(out, "Không tìm thấy tài khoản khớp mã và số điện thoại. Bạn kiểm tra lại nhé.", true); }
+      cur = { code: d.code, phone: phone }; out.hidden = true;
+      try { localStorage.setItem(LS, d.code); } catch (x) {}
+      render(d);
+    }
+    f2.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var out = $("cm2"), f = new FormData(f2);
+      if (f.get("website")) return;
+      if (!ON) return msg(out, "Tính năng này cần kết nối cơ sở dữ liệu.", true);
+      var b = f2.querySelector("button.btn"); b.disabled = true;
+      try { await load(field(f, "code", 12).toUpperCase(), field(f, "phone", 15).replace(/[^0-9]/g, "")); }
+      catch (err) { msg(out, "Chưa tra cứu được, bạn thử lại sau nhé.", true); }
+      finally { b.disabled = false; }
+    });
+  }
+
   if (page === "errand" && $("ef1")) initErrand();
   if (page === "track" && $("tf1")) initTrack();
+  if (page === "ctv" && $("cf1")) initCtv();
   if (page === "cashback" && $("cf1")) initCashback();
   if (typeof module !== "undefined") module.exports = { isShopee: isShopee, affLink: affLink, rand: rand, errandFee: errandFee, errandCfg: errandCfg };
 })();
