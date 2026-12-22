@@ -9,3 +9,7 @@ CÁCH DÙNG: quan-tri > Sản phẩm > Sửa sản phẩm > điền
 Để trống giá Shopee thì sản phẩm không hiện khung so sánh.
 Khung chỉ hiện ở trang chi tiết sản phẩm. Giá Shopee đổi thường xuyên, bạn nên cập nhật định kỳ.
 TẮT TOÀN BỘ: thêm vào window.CFG trong js/config.js:  compareShopee: false,
+
+BANNER NHIỀU ẢNH (cùng file js/app.js + css/style.css)
+Quản trị > Cài đặt > "Banner trang chủ": chọn nhiều ảnh cùng lúc, đổi thứ tự bằng nút ‹ ›, sửa link từng banner, xóa bằng nút ×.
+Trang chủ tự chuyển ảnh mỗi 4,5 giây, có chấm tròn, nút trước/sau, vuốt trên điện thoại, dừng khi rê chuột.

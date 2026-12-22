@@ -244,3 +244,11 @@ footer .copy{border-top:1px solid rgba(255,255,255,.12);text-align:center;paddin
 .cmpl{flex:none;color:var(--mut);font-weight:600;text-decoration:none;white-space:nowrap}.cmpl:hover{color:var(--blue-d)}
 .cmpc{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:2px 0 8px;padding:5px 9px;border:1px dashed #f5b266;border-radius:9px;background:#fffaf2;font-size:.8rem;color:var(--mut)}.cmpc b{font-weight:700}
 .cmpc .cmpl{font-size:.82rem}
+
+/* Banner nhiều ảnh */
+.dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:7px}
+.dots button{width:9px;height:9px;padding:0;border:0;border-radius:99px;background:rgba(255,255,255,.65);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:width .2s,background .2s}.dots button.on{width:24px;background:var(--blue)}
+.pv .bi{width:180px;display:grid;gap:6px;padding:8px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.pv .bi img{width:100%;object-fit:cover}.pv .bi>button{top:11px;right:11px}.pv .bi input{width:100%;font-size:.8rem;padding:6px 8px}
+.pv .bm{display:flex;align-items:center;justify-content:space-between;font-size:.8rem;color:var(--mut)}.pv .bm button{position:static;width:28px;height:28px;background:var(--sky);color:var(--blue-d);font-size:1.1rem;line-height:1}.pv .bm button:disabled{opacity:.35;cursor:default}
+@media(max-width:760px){.sl{border-radius:16px}.sp,.sn{width:32px;height:32px;font-size:1.2rem}}
