@@ -242,3 +242,4 @@ footer .copy{border-top:1px solid rgba(255,255,255,.12);text-align:center;paddin
 .cmpi{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:9px;background:var(--blue);color:#fff}.cmpi svg{width:20px;height:20px}
 .cg{color:#16a34a}.cr{color:#c2410c}
 .cmpl{flex:none;color:var(--mut);font-weight:600;text-decoration:none;white-space:nowrap}.cmpl:hover{color:var(--blue-d)}
+.cmpc{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:2px 0 8px;padding:5px 9px;border:1px dashed #f5b266;border-radius:9px;background:#fffaf2;font-size:.8rem;color:var(--mut)}.cmpc b{font-weight:700}
