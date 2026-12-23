@@ -416,12 +416,12 @@
       if (st === "Đồng ý") {
         h += '<div class="muted">Giữ giá còn ' + (left(o.expires_at) || "ít phút") + '.</div><a class="btn" href="/p/' + encodeURIComponent(o.product_id) + "?tg=" + encodeURIComponent(o.code) + '">Mua với giá này</a>';
       }
-      if (st === "Hết hạn" || st === "Từ chối") h += '<a class="btn sec" href="/p/' + encodeURIComponent(o.product_id) + '">Xem sản phẩm để trả giá lại</a>';
+      if (st === "Hết hạn" || st === "Từ chối") h += '<a class="btn sec" href="/p/' + encodeURIComponent(o.product_id) + '">Xem sản phẩm để mặc cả lại</a>';
       return h + "</div>";
     }
     async function refresh() {
       var L = load();
-      if (!L.length) { box.innerHTML = '<div class="xcard"><p style="margin:0">Bạn chưa có trả giá nào trên thiết bị này. Hãy mở một sản phẩm và bấm <b>Trả giá</b>.</p><p style="margin:8px 0 0"><a class="btn sec" href="/san-pham">Xem sản phẩm</a></p></div>'; return; }
+      if (!L.length) { box.innerHTML = '<div class="xcard"><p style="margin:0">Bạn chưa có mặc cả nào trên thiết bị này. Hãy mở một sản phẩm và bấm <b>Mặc cả</b>.</p><p style="margin:8px 0 0"><a class="btn sec" href="/san-pham">Xem sản phẩm</a></p></div>'; return; }
       if (!ON) { box.innerHTML = ""; return; }
       var byPhone = {};
       L.forEach(function (x) { (byPhone[x.p] = byPhone[x.p] || []).push(x.c); });
@@ -434,7 +434,7 @@
       }
       if (!ok) { box.innerHTML = '<div class="xcard"><p class="xmsg bad">Chưa tải được danh sách, bạn thử lại sau nhé.</p></div>'; return; }
       all.sort(function (a, b) { return Date.parse(b.created_at) - Date.parse(a.created_at); });
-      box.innerHTML = all.length ? all.map(card).join("") : '<div class="xcard"><p style="margin:0">Không tìm thấy trả giá nào.</p></div>';
+      box.innerHTML = all.length ? all.map(card).join("") : '<div class="xcard"><p style="margin:0">Không tìm thấy mặc cả nào.</p></div>';
     }
     f.addEventListener("submit", async function (e) {
       e.preventDefault();
@@ -446,7 +446,7 @@
       try {
         var r = await api("/rest/v1/rpc/offer_list", { json: { p_codes: [code], p_phone: phone } });
         var a = r.ok ? await r.json() : [];
-        if (!a.length) return msg(out, "Không tìm thấy trả giá khớp mã và số điện thoại.", true);
+        if (!a.length) return msg(out, "Không tìm thấy mặc cả khớp mã và số điện thoại.", true);
         var L = load().filter(function (x) { return x.c !== code; }); L.unshift({ c: code, p: phone }); save(L);
         msg(out, "Đã thêm vào danh sách của bạn."); f.reset(); refresh();
       } catch (err) { msg(out, "Chưa tra cứu được, bạn thử lại sau nhé.", true); }

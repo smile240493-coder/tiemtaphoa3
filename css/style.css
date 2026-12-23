@@ -267,3 +267,4 @@ footer .copy{border-top:1px solid rgba(255,255,255,.12);text-align:center;paddin
 .cg{color:#0b8a3e}.tgc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0;display:grid;gap:6px}
 .tgs{display:inline-block;padding:2px 10px;border-radius:99px;font:800 .78rem var(--fb);background:#eef0f4;color:#1d2433}
 .tgs.ok{background:#e1f6e8;color:#0b6b32}.tgs.no{background:#fde8e6;color:#b42318}.tgs.wt{background:#fff3e3;color:#b45309}
+.card .hgb{width:100%;margin-top:2px;border-color:var(--blue);color:var(--blue-d);background:#fff8ee}

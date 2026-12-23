@@ -86,7 +86,7 @@ begin
   end loop;
 end $$;
 
--- khách xem danh sách trả giá của mình (mã + số điện thoại)
+-- khách xem danh sách mặc cả của mình (mã + số điện thoại)
 create or replace function public.offer_list(p_codes text[], p_phone text) returns jsonb
 language sql security definer stable set search_path = public as $$
   select coalesce(jsonb_agg(public.offer_json(o) order by o.created_at desc), '[]'::jsonb)
