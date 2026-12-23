@@ -1,0 +1,8 @@
+FLASH SALE (không cần chạy SQL)
+1. Chép đè js/app.js và css/style.css lên GitHub (không đụng config.js). Bản này đã gồm Mặc cả, Hết hàng và các sửa lỗi trước.
+2. Quản trị > Sản phẩm > Sửa sản phẩm, kéo xuống khung "⚡ Flash Sale":
+   - Giá Flash Sale, Kết thúc lúc, Số lượng Flash Sale, Đã bán trong Flash Sale (bạn tự cập nhật số này) > Lưu.
+   - Muốn tắt sớm: xóa ô giá Flash Sale rồi Lưu.
+Kết quả: trang chủ có mục "⚡ Flash Sale" ở trên cùng với đồng hồ đếm ngược; thẻ sản phẩm có thanh Flash Sale, giá cũ gạch, % giảm, thanh "Đã bán x/y"; trang chi tiết có khung đỏ "KẾT THÚC TRONG hh:mm:ss", đã bán, số lượng còn lại. Mục "Xem tất cả" mở trang Sản phẩm lọc hàng giảm giá.
+Hết giờ hoặc bán đủ số lượng: giá tự về giá gốc, khung biến mất (khách đang mở trang sẽ tự tải lại khi hết giờ).
+Lưu ý: sản phẩm có phân loại có giá riêng sẽ được giảm cùng tỷ lệ với giá Flash Sale. Sản phẩm Flash Sale không hiện nút Mặc cả. Số "đã bán" không tự tăng khi có đơn, bạn cập nhật tay.
