@@ -113,3 +113,8 @@ grant execute on function public.offer_create(bigint,text,text,int,bigint,bigint
 grant execute on function public.offer_list(text[],text) to anon, authenticated;
 grant execute on function public.offer_use(text,text) to anon, authenticated;
 notify pgrst, 'reload schema';
+
+-- cấp quyền cho tài khoản admin đăng nhập (RLS vẫn chỉ cho admin)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.offers to authenticated;
+notify pgrst, 'reload schema';
