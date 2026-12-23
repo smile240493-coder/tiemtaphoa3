@@ -396,6 +396,63 @@
       return '<a class="btn' + (only ? "" : " sec") + ' sm" href="' + esc(x.u.replace("{c}", encodeURIComponent(code))) + '" target="_blank" rel="noopener" data-copy="' + esc(code) + '">' + esc(x.n.split(" (")[0]) + "</a>";
     }).join("") + "</div>";
   }
+
+  function initOffers() {
+    var box = $("tgl"), f = $("tgf");
+    var LS = "lh_offers";
+    function load() { try { return JSON.parse(localStorage.getItem(LS) || "[]") || []; } catch (e) { return []; } }
+    function save(a) { try { localStorage.setItem(LS, JSON.stringify(a.slice(0, 30))); } catch (e) {} }
+    function dt(t) { try { return new Date(t).toLocaleString("vi-VN"); } catch (e) { return ""; } }
+    function left(t) { var ms = Date.parse(t) - Date.now(); if (!(ms > 0)) return ""; var h = Math.ceil(ms / 36e5); return h >= 24 ? Math.floor(h / 24) + " ngày " + (h % 24) + " giờ" : h + " giờ"; }
+    function card(o) {
+      var st = o.status, cls = st === "Đồng ý" ? "ok" : (st === "Từ chối" || st === "Hết hạn") ? "no" : st === "Chờ" ? "wt" : "";
+      var label = st === "Chờ" ? "Đang chờ shop trả lời" : st === "Đồng ý" ? "Shop đã đồng ý" : st;
+      var pc = Math.round(100 - o.offer_price * 100 / o.list_price);
+      var h = '<div class="tgc"><div><b>' + esc(o.code) + '</b> · ' + esc(dt(o.created_at)) + ' <span class="tgs ' + cls + '">' + esc(label) + "</span></div>";
+      h += "<div><b>" + esc(o.product_name) + "</b>" + (o.variant ? " (" + esc(o.variant) + ")" : "") + " × " + o.qty + "</div>";
+      h += "<div>Giá bán " + vnd(o.list_price) + " · bạn trả <b>" + vnd(o.offer_price) + "</b>/cái (giảm " + pc + "%) · tổng <b>" + vnd(o.offer_price * o.qty) + '</b> · tiết kiệm <b class="cg">' + vnd((o.list_price - o.offer_price) * o.qty) + "</b></div>";
+      if (o.reply) h += "<div>Shop nhắn: " + esc(o.reply) + "</div>";
+      if (st === "Chờ" && left(o.expires_at)) h += '<div class="muted">Shop trả lời trong tối đa ' + left(o.expires_at) + " nữa.</div>";
+      if (st === "Đồng ý") {
+        h += '<div class="muted">Giữ giá còn ' + (left(o.expires_at) || "ít phút") + '.</div><a class="btn" href="/p/' + encodeURIComponent(o.product_id) + "?tg=" + encodeURIComponent(o.code) + '">Mua với giá này</a>';
+      }
+      if (st === "Hết hạn" || st === "Từ chối") h += '<a class="btn sec" href="/p/' + encodeURIComponent(o.product_id) + '">Xem sản phẩm để trả giá lại</a>';
+      return h + "</div>";
+    }
+    async function refresh() {
+      var L = load();
+      if (!L.length) { box.innerHTML = '<div class="xcard"><p style="margin:0">Bạn chưa có trả giá nào trên thiết bị này. Hãy mở một sản phẩm và bấm <b>Trả giá</b>.</p><p style="margin:8px 0 0"><a class="btn sec" href="/san-pham">Xem sản phẩm</a></p></div>'; return; }
+      if (!ON) { box.innerHTML = ""; return; }
+      var byPhone = {};
+      L.forEach(function (x) { (byPhone[x.p] = byPhone[x.p] || []).push(x.c); });
+      var all = [], ok = false;
+      for (var ph in byPhone) {
+        try {
+          var r = await api("/rest/v1/rpc/offer_list", { json: { p_codes: byPhone[ph], p_phone: ph } });
+          if (r.ok) { ok = true; all = all.concat(await r.json()); }
+        } catch (e) {}
+      }
+      if (!ok) { box.innerHTML = '<div class="xcard"><p class="xmsg bad">Chưa tải được danh sách, bạn thử lại sau nhé.</p></div>'; return; }
+      all.sort(function (a, b) { return Date.parse(b.created_at) - Date.parse(a.created_at); });
+      box.innerHTML = all.length ? all.map(card).join("") : '<div class="xcard"><p style="margin:0">Không tìm thấy trả giá nào.</p></div>';
+    }
+    f.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var out = $("tgm"), fd = new FormData(f);
+      if (fd.get("website")) return;
+      var code = field(fd, "code", 12).toUpperCase().replace(/\s+/g, ""), phone = field(fd, "phone", 20).replace(/[^0-9]/g, "");
+      if (phone.length < 9) return msg(out, "Số điện thoại chưa đúng.", true);
+      if (!ON) return msg(out, "Tính năng này cần kết nối cơ sở dữ liệu.", true);
+      try {
+        var r = await api("/rest/v1/rpc/offer_list", { json: { p_codes: [code], p_phone: phone } });
+        var a = r.ok ? await r.json() : [];
+        if (!a.length) return msg(out, "Không tìm thấy trả giá khớp mã và số điện thoại.", true);
+        var L = load().filter(function (x) { return x.c !== code; }); L.unshift({ c: code, p: phone }); save(L);
+        msg(out, "Đã thêm vào danh sách của bạn."); f.reset(); refresh();
+      } catch (err) { msg(out, "Chưa tra cứu được, bạn thử lại sau nhé.", true); }
+    });
+    refresh();
+  }
   function initTrack() {
     var dmy = function (t) { try { return new Date(t).toLocaleDateString("vi-VN"); } catch (e) { return ""; } };
     var f1 = $("tf1"), f2 = $("tf2");
@@ -550,6 +607,7 @@
 
   if (page === "errand" && $("ef1")) initErrand();
   if (page === "track" && $("tf1")) initTrack();
+  if (page === "offers" && $("tgf")) initOffers();
   if (page === "ctv" && $("cf1")) initCtv();
   if (page === "cashback" && $("cf1")) initCashback();
   if (typeof module !== "undefined") module.exports = { isShopee: isShopee, affLink: affLink, rand: rand, errandFee: errandFee, errandCfg: errandCfg };

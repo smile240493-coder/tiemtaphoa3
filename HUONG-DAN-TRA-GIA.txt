@@ -1,0 +1,23 @@
+TÍNH NĂNG TRẢ GIÁ (mặc cả)
+
+QUAN TRỌNG: bản js/app.js này cũng SỬA LỖI ở bản "Hết hàng" gửi trước (trang chi tiết sản phẩm bị mất nút Mua ngay / Thêm vào giỏ). Hãy chép đè bản mới này.
+
+CÀI ĐẶT
+1. Supabase > SQL Editor: dán toàn bộ supabase-tra-gia.sql > Run (chạy lại vẫn an toàn).
+2. GitHub: chép đè tra-gia.html, sitemap.xml, js/app.js, js/extra.js, css/style.css (KHÔNG đụng js/config.js).
+3. Tùy chọn trong config.js: haggle:{maxOff:30}  (giảm tối đa 30%, tối đa cho phép 40%). Tắt hẳn: haggle:false
+
+CÁCH HOẠT ĐỘNG
+- Khách mở sản phẩm, chọn phân loại, bấm "Trả giá", nhập số lượng + giá 1 cái (hoặc chọn nhanh giảm 5/10/15%), tên, số điện thoại > Gửi. Nhận mã TGxxxxxx.
+- Bạn vào Quản trị > "Trả giá": bấm "Đồng ý giá này" hoặc "Từ chối" (có thể nhắn lời cho khách).
+- Quá 24 giờ chưa trả lời: yêu cầu tự hết hạn. Khi bạn đồng ý, khách được giữ giá 3 ngày.
+- Khách xem kết quả ở trang "Trả giá của tôi" (menu), bấm "Mua với giá này": mở đúng sản phẩm, số lượng và giá đã chốt, đặt hàng bình thường. Giá chỉ dùng được 1 lần.
+- Đơn hàng ghi chú "Giá đã chốt TGxxxxxx" và dòng sản phẩm ghi rõ giá trả giá.
+- Muốn một sản phẩm không cho trả giá: Sửa sản phẩm > tick "Không cho khách trả giá sản phẩm này".
+
+GIỚI HẠN
+- Mỗi số điện thoại tối đa 5 trả giá đang chờ, mỗi sản phẩm/phân loại 1 trả giá chờ cùng lúc.
+- Giá thấp nhất khách được gửi: 70% giá bán (đổi bằng maxOff), SQL chặn cứng ở 50%.
+- Không có chức năng riêng cho Flash Sale: sản phẩm Flash Sale hãy tick "Không cho trả giá".
+- Giá bán tại thời điểm trả giá được lưu theo lúc khách gửi, nếu bạn đổi giá sau đó, giá đã chốt vẫn giữ nguyên.
+- Hãy tự thử 1 vòng: trả giá > đồng ý > mua.
