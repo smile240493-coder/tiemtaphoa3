@@ -1,0 +1,5 @@
+TÍNH NĂNG HẾT HÀNG (không cần chạy SQL)
+1. Chép js/app.js và css/style.css lên GitHub, ghi đè cùng tên (không đụng config.js).
+2. Quản trị > Sản phẩm > Sửa sản phẩm > tick "Hết hàng" > Lưu. Bỏ tick khi có hàng lại.
+Kết quả: thẻ sản phẩm có nhãn "Hết hàng", ảnh mờ, nút thành "Tạm hết hàng" (không bấm được); trang chi tiết có thông báo và khóa Mua ngay / Thêm vào giỏ. Danh sách quản trị hiện chữ "Hết hàng" cạnh tên.
+Lưu ý: sản phẩm đã nằm sẵn trong giỏ của khách vẫn đặt được.

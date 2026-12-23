@@ -252,3 +252,9 @@ footer .copy{border-top:1px solid rgba(255,255,255,.12);text-align:center;paddin
 .pv .bi img{width:100%;object-fit:cover}.pv .bi>button{top:11px;right:11px}.pv .bi input{width:100%;font-size:.8rem;padding:6px 8px}
 .pv .bm{display:flex;align-items:center;justify-content:space-between;font-size:.8rem;color:var(--mut)}.pv .bm button{position:static;width:28px;height:28px;background:var(--sky);color:var(--blue-d);font-size:1.1rem;line-height:1}.pv .bm button:disabled{opacity:.35;cursor:default}
 @media(max-width:760px){.sl{border-radius:16px}.sp,.sn{width:32px;height:32px;font-size:1.2rem}}
+
+/* hết hàng */
+.so{position:absolute;right:10px;top:10px;background:#1d2433;color:#fff;font:800 .74rem var(--fb);padding:3px 10px;border-radius:99px}
+.card.soldout .thumb{filter:grayscale(1);opacity:.55}
+.btn[disabled]{background:#d9dce2!important;color:#7a8190!important;border-color:#d9dce2!important;cursor:not-allowed;box-shadow:none}
+.sold-note{margin:8px 0;padding:9px 12px;border-radius:10px;background:#fff1ee;color:#b42318;font-size:.9rem}
