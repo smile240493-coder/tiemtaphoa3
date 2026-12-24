@@ -287,12 +287,24 @@ const box=document.createElement("div");box.className="cb";
 box.innerHTML=`<button class="cb-open" aria-expanded="false" aria-controls="cb-panel"><span class="fi">${IC.chat}</span><span>Chat với shop</span></button>
 <section class="cb-panel" id="cb-panel" role="dialog" aria-label="Trợ lý cửa hàng" hidden><div class="cb-h"><strong>Trợ lý Tiệm Tạp Hóa</strong><button class="cb-x" aria-label="Đóng">×</button></div><div class="cb-log" id="cb-log" role="log" aria-live="polite"></div>
 <div class="cb-qr">${["Sản phẩm nổi bật","Khuyến mãi","Giao hàng","Bảo hành","Nhân viên tư vấn"].map(q=>`<button data-q="${q}">${q}</button>`).join("")}</div>
-<form class="cb-f" id="cb-f"><input id="cb-in" placeholder="Nhập câu hỏi…" aria-label="Nhập câu hỏi" maxlength="200" autocomplete="off"><button class="btn sm">Gửi</button></form></section>`;
+<form class="cb-f" id="cb-f"><input id="cb-in" placeholder="Nhập tin nhắn…" aria-label="Nhập câu hỏi" maxlength="200" autocomplete="off"><button class="btn sm">Gửi</button></form></section>`;
 document.body.append(box);
 const log=$("#cb-log",box),panel=$("#cb-panel",box),ob=$(".cb-open",box),inp=$("#cb-in",box);let started=false;
 const add=(c,h)=>{const d=document.createElement("div");d.className="m "+c;d.innerHTML=h;log.append(d);log.scrollTop=log.scrollHeight;return d};
-const ask=t=>{t=t.trim().slice(0,200);if(!t)return;add("u",esc(t));const w=add("b","…");setTimeout(()=>{w.innerHTML=reply(t);log.scrollTop=log.scrollHeight},450)};
-const toggle=o=>{panel.hidden=!o;ob.setAttribute("aria-expanded",String(o));if(o){if(!started){started=true;add("b","Xin chào! Mình là trợ lý của Tiệm Tạp Hóa. Mình có thể gợi ý sản phẩm, báo giá, giải đáp giao hàng và bảo hành.")}inp.focus()}};
+const hist=[];let aiOff=false,busy=false;
+const fmt=t=>esc(t).replace(/(https?:\/\/(?:www\.)?pundeptrai\.top[^\s<)]*|https:\/\/zalo\.me\/\d+)/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/,"")}</a>`).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
+const ask=async t=>{t=t.trim().slice(0,200);if(!t||busy)return;add("u",esc(t));const w=add("b",'<span class="cb-dots"><i></i><i></i><i></i></span>');
+const local=()=>{w.innerHTML=reply(t);log.scrollTop=log.scrollHeight};
+if(aiOff){setTimeout(local,350);return}
+busy=true;hist.push({role:"user",content:t});
+try{const c=new AbortController(),to=setTimeout(()=>c.abort(),25000);
+const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:hist.slice(-8)}),signal:c.signal});clearTimeout(to);
+if(r.status===503||r.status===404){aiOff=true;throw 0}
+if(r.status===429){const j=await r.json().catch(()=>({}));w.innerHTML=j.error==="day"?"Hôm nay bên em nhận nhiều tin nhắn quá ạ. Anh/chị vui lòng gọi hoặc nhắn Zalo giúp em nhé."+contact:"Anh/chị nhắn hơi nhanh, đợi em một chút rồi hỏi tiếp nhé ạ.";hist.pop();return}
+const j=r.ok?await r.json():null;if(!j||!j.reply)throw 0;
+hist.push({role:"assistant",content:j.reply});w.innerHTML=fmt(j.reply);log.scrollTop=log.scrollHeight}
+catch(e){hist.pop();local()}finally{busy=false}};
+const toggle=o=>{panel.hidden=!o;ob.setAttribute("aria-expanded",String(o));if(o){if(!started){started=true;add("b","Xin chào anh/chị! Em là trợ lý của Tiệm Tạp Hóa. Em có thể gợi ý sản phẩm, báo giá và giải đáp thắc mắc khi mua hàng. Anh/chị đang cần tìm gì ạ?")}inp.focus()}};
 ob.onclick=()=>toggle(panel.hidden);$(".cb-x",box).onclick=()=>{toggle(false);ob.focus()};
 panel.addEventListener("keydown",e=>{if(e.key==="Escape"){toggle(false);ob.focus()}});
 $("#cb-f",box).onsubmit=e=>{e.preventDefault();ask(inp.value);inp.value=""};

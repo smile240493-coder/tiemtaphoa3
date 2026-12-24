@@ -1,0 +1,27 @@
+CHATBOT AI (OpenAI) CHO TIỆM TẠP HÓA
+
+BƯỚC 1 - Lấy API key OpenAI
+ - Vào platform.openai.com > đăng nhập > Billing: nạp một ít tiền (vd 5 USD) và ĐẶT HẠN MỨC chi tiêu hàng tháng (Limits).
+ - API keys > Create new secret key > copy khóa (bắt đầu bằng sk-...). Khóa này chỉ hiện một lần.
+ - Lưu ý: ChatGPT Plus KHÔNG dùng được cho API, phải nạp tiền riêng ở platform.openai.com.
+
+BƯỚC 2 - Đưa khóa vào Vercel (KHÔNG đưa vào GitHub, KHÔNG dán vào config.js)
+ - Vercel > dự án của bạn > Settings > Environment Variables > Add:
+     Name: OPENAI_API_KEY      Value: sk-...    (chọn Production)
+ - Tùy chọn thêm:
+     OPENAI_MODEL   = gpt-4o-mini (mặc định, rẻ, đủ dùng)
+     BOT_NAME       = tên bot, vd: Bé Tạp Hóa
+     SHOP_INFO      = thông tin thêm (phí ship, giờ làm việc, đổi trả...) viết 1 đoạn ngắn, bot sẽ dựa vào đó để trả lời
+     CHAT_DAILY_MAX = số tin tối đa mỗi ngày (mặc định 800)
+ - Sau khi thêm biến, vào Deployments > Redeploy để áp dụng.
+
+BƯỚC 3 - GitHub
+ - Chép vào repo: api/chat.js (thư mục api có sẵn aff.js, p.js), js/app.js, css/style.css (không đụng config.js).
+ - Vercel tự deploy. Mở web, bấm "Chat với shop" và hỏi thử.
+
+CÁCH HOẠT ĐỘNG
+ - Bot đọc danh sách sản phẩm, giá, Flash Sale, hết hàng từ Supabase (cập nhật mỗi phút), trả lời lịch sự, xưng em - anh/chị, kèm link sản phẩm.
+ - Chưa có OPENAI_API_KEY hoặc AI lỗi: khung chat tự chuyển về bot trả lời theo kịch bản cũ, web vẫn dùng được.
+ - Bot chỉ tư vấn, không đặt hàng, không hứa giảm giá; khi cần chốt đơn thì mời khách gọi/Zalo 0989 740 300.
+ - Giới hạn chống tốn tiền: mỗi người tối đa 25 tin/giờ, cả web tối đa 800 tin/ngày; mỗi câu hỏi tối đa 200 ký tự; trả lời tối đa ~350 token.
+ - Thông tin phí ship, đổi trả bot KHÔNG biết nếu bạn không ghi vào SHOP_INFO, nó sẽ mời khách gọi shop.

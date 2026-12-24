@@ -284,3 +284,9 @@ footer .copy{border-top:1px solid rgba(255,255,255,.12);text-align:center;paddin
 .fr{color:#dc2626;font-size:1.1em}
 .fsrow h2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:#dc2626}.fsrow .cd b{background:#dc2626}
 .fsf{border:1px dashed #f97316;border-radius:12px;padding:10px 12px;background:#fff8ee}.fsf legend{font-weight:800;color:#c2410c;padding:0 6px}
+
+.cb-dots{display:inline-flex;gap:4px;align-items:center;height:1.2em}
+.cb-dots i{width:7px;height:7px;border-radius:50%;background:#b9bfcc;animation:cbd 1s infinite ease-in-out}
+.cb-dots i:nth-child(2){animation-delay:.15s}.cb-dots i:nth-child(3){animation-delay:.3s}
+@keyframes cbd{0%,80%,100%{transform:translateY(0);opacity:.5}40%{transform:translateY(-4px);opacity:1}}
+.m.b a{color:var(--blue-d);font-weight:700;word-break:break-all}
