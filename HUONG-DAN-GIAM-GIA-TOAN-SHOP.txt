@@ -1,0 +1,19 @@
+GIẢM GIÁ TOÀN SHOP (không cần chạy SQL)
+
+CÀI ĐẶT: chép đè js/app.js và css/style.css lên GitHub (không đụng config.js, api/chat.js). Bản này đã gồm tất cả tính năng trước (Mặc cả, Flash Sale, Hết hàng, Chatbot AI...).
+
+CÁCH DÙNG
+Quản trị > tab "Giảm giá toàn shop":
+ - Tick "Bật giảm giá toàn shop", nhập % giảm (1 đến 70).
+ - "Kết thúc lúc": để trống = không giới hạn; có giờ thì tự tắt khi hết giờ và có đồng hồ đếm ngược.
+ - Dòng chữ thanh thông báo: để trống thì hiện "GIẢM X% TẤT CẢ SẢN PHẨM".
+ - Bấm Lưu. Khách thấy ngay (tải lại trang). Tắt: bỏ tick rồi Lưu, giá về như cũ.
+
+QUY TẮC
+ - Không sửa giá đã nhập trong từng sản phẩm; web chỉ tính giá hiển thị.
+ - Làm tròn xuống bội số 500đ gần nhất. Giá cũ hiện gạch ngang, có nhãn -%.
+ - Sản phẩm đang Flash Sale giữ giá Flash Sale riêng (không giảm thêm).
+ - Sản phẩm có sẵn giá gốc cao hơn giá bán: giảm tiếp trên giá bán hiện tại, giá gốc cũ vẫn hiện.
+ - Sản phẩm có phân loại có giá riêng: giảm cùng tỷ lệ.
+ - Muốn một sản phẩm không bị giảm: Sửa sản phẩm > tick "Không giảm giá toàn shop cho sản phẩm này".
+ - Giá trong giỏ và đơn hàng dùng giá đã giảm. Khách mặc cả: giá bán để mặc cả là giá đã giảm.
