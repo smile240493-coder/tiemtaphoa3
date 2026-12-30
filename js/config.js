@@ -1,6 +1,7 @@
 /* Cài đặt riêng của cửa hàng. Chỉ sửa file này, không cần sửa app.js.
    Lần cập nhật sau, đừng ghi đè file config.js để giữ mật khẩu và link nhận đơn của bạn. */
 window.CFG = {
+  messenger: "hainguyen6495",   /* Tên trang/tài khoản Facebook để nút Messenger mở m.me/... */
   shopeeAffiliateId: "17344760343",
   adminPass: "haico123", /* ĐỔI mật khẩu trang quản trị */
   perPage: 8,            /* Số sản phẩm mỗi trang ở trang Sản phẩm */
