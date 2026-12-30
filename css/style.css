@@ -294,3 +294,7 @@ footer .copy{border-top:1px solid rgba(255,255,255,.12);text-align:center;paddin
 /* giảm giá toàn shop */
 .slbar{display:flex;justify-content:center;align-items:center;gap:6px 16px;flex-wrap:wrap;background:linear-gradient(90deg,#ef4444,#f97316);color:#fff;font:800 .86rem var(--fb);padding:7px 14px;text-align:center}
 .slbar .cd b{background:#fff;color:#dc2626;padding:1px 5px}
+
+.btn.zl{background:linear-gradient(135deg,#2b8cff,#0068ff);color:#fff}
+.btn.ms{background:linear-gradient(135deg,#00b2ff,#006aff 55%,#a033ff);color:#fff}
+.card .acts .btn.zl,.card .acts .btn.ms{flex:1;text-align:center}

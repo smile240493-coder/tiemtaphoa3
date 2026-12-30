@@ -1,0 +1,18 @@
+NÚT ZALO + MESSENGER THAY NÚT MUA
+
+CÀI ĐẶT
+1. Chép đè lên GitHub: js/app.js, css/style.css, api/chat.js (không đụng config.js).
+2. Mở js/config.js của bạn, thêm 1 dòng (trước dấu } cuối, nhớ dấu phẩy dòng trên):
+     messenger: "tentrangfacebook",
+   Ví dụ trang là facebook.com/tiemtaphoa thì ghi messenger: "tiemtaphoa",   (dán cả link trang cũng được)
+   Chưa thêm dòng này thì chỉ hiện nút Zalo, nút Messenger ẩn.
+3. Zalo mở số 0989 740 300 (sửa số trong app.js nếu đổi).
+
+ĐÃ ĐỔI
+- Thẻ sản phẩm (trang chủ, Flash Sale, Sản phẩm): bỏ Mua ngay, Thêm vào giỏ, Mặc cả. Thay bằng Chat Zalo + Messenger + Chi tiết.
+- Trang chi tiết sản phẩm: cùng như trên.
+- Bỏ biểu tượng giỏ hàng ở đầu trang; thanh menu dưới (điện thoại) đổi "Giỏ hàng" thành "Chat Zalo".
+- Chatbot AI: biết shop chốt đơn qua Zalo/Messenger, không nhắc giỏ hàng, mặc cả.
+
+MUỐN BẬT LẠI NÚT MUA / GIỎ / MẶC CẢ: thêm vào config.js: orderButtons: true,
+Các trang Mua hộ, Đặt theo ảnh, Tra cứu đơn vẫn giữ nguyên.
