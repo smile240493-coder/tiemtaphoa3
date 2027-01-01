@@ -298,3 +298,9 @@ footer .copy{border-top:1px solid rgba(255,255,255,.12);text-align:center;paddin
 .btn.zl{background:linear-gradient(135deg,#2b8cff,#0068ff);color:#fff}
 .btn.ms{background:linear-gradient(135deg,#00b2ff,#006aff 55%,#a033ff);color:#fff}
 .card .acts .btn.zl,.card .acts .btn.ms{flex:1;text-align:center}
+
+.cs textarea{width:100%;font:500 .86rem/1.5 var(--fb);border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff8ee;resize:vertical}
+.cs .acts .btn{flex:1;text-align:center}
+
+.fadein{animation:fin .6s ease}@keyframes fin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.rotn{display:inline-block;margin-left:8px;font-weight:600}

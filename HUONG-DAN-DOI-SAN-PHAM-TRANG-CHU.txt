@@ -1,0 +1,15 @@
+SẢN PHẨM TRANG CHỦ TỰ ĐỔI MỖI 20 PHÚT
+
+CÀI ĐẶT: chép đè js/app.js và css/style.css lên GitHub (không đụng config.js). Không cần SQL.
+
+CÁCH HOẠT ĐỘNG
+- Mục "Sản phẩm nổi bật" ở trang chủ hiện 8 sản phẩm, cứ 20 phút tự chuyển sang 8 sản phẩm kế tiếp, đi hết danh sách rồi quay lại từ đầu, lặp mãi.
+- Tất cả khách thấy cùng một nhóm tại cùng thời điểm. Khách đang mở trang thì trang tự đổi (có hiệu ứng mờ dần), không cần tải lại.
+- Sản phẩm "Hết hàng" không được đưa lên trang chủ.
+- Mục Flash Sale ở đầu trang chủ không đổi.
+- Từ bản này, tick "hot" không còn quyết định sản phẩm trang chủ (tất cả sản phẩm đều được luân phiên).
+- Có từ 8 sản phẩm trở xuống thì hiện đủ, không đổi.
+
+TÙY CHỈNH (trong js/config.js, tùy chọn)
+  rotateMinutes: 20,   /* số phút mỗi lần đổi; 0 = tắt, quay về kiểu cũ (chỉ sản phẩm hot) */
+  homeCount: 8,        /* số sản phẩm hiện mỗi lần */
